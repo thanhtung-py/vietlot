@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <title>Trò chơi Vietlott Mini</title>
+  <style>
+    body { font-family: sans-serif; text-align: center; padding: 20px; }
+    input { width: 40px; margin: 5px; }
+    button { padding: 10px 20px; margin-top: 10px; }
+  </style>
+</head>
+<body>
+  <h1>🎰 Trò chơi Vietlott Mini</h1>
+  <p>Chọn 6 số từ 1 đến 45:</p>
+  <div id="inputs">
+    <input type="number" min="1" max="45">
+    <input type="number" min="1" max="45">
+    <input type="number" min="1" max="45">
+    <input type="number" min="1" max="45">
+    <input type="number" min="1" max="45">
+    <input type="number" min="1" max="45">
+  </div>
+  <button onclick="playGame()">Quay số!</button>
+  <div id="result"></div>
+
+  <script>
+    function generateNumbers() {
+      const nums = [];
+      while (nums.length < 6) {
+        const n = Math.floor(Math.random() * 45) + 1;
+        if (!nums.includes(n)) nums.push(n);
+      }
+      return nums.sort((a, b) => a - b);
+    }
+
+    function playGame() {
+      const inputs = document.querySelectorAll("#inputs input");
+      const userNums = Array.from(inputs).map(i => parseInt(i.value)).filter(n => !isNaN(n));
+      const unique = new Set(userNums);
+
+      if (userNums.length !== 6 || unique.size !== 6 || userNums.some(n => n < 1 || n > 45)) {
+        alert("Vui lòng nhập đủ 6 số hợp lệ, không trùng nhau từ 1 đến 45.");
+        return;
+      }
+
+      const systemNums = generateNumbers();
+      const matched = userNums.filter(n => systemNums.includes(n));
+
+      let message = `<p>Số bạn chọn: ${userNums.join(", ")}</p>`;
+      message += `<p>Kết quả quay: ${systemNums.join(", ")}</p>`;
+      message += `<p>Số trùng khớp: ${matched.join(", ")} (${matched.length} số)</p>`;
+
+      if (matched.length === 6) {
+        message += `<p>🏆 Chúc mừng! Bạn trúng giải đặc biệt!</p>`;
+      } else if (matched.length >= 3) {
+        message += `<p>🎉 Bạn trúng giải phụ!</p>`;
+      } else {
+        message += `<p>😢 Rất tiếc, bạn chưa trúng giải.</p>`;
+      }
+
+      document.getElementById("result").innerHTML = message;
+    }
+  </script>
+</body>
+</html>
